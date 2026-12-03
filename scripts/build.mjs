@@ -51,7 +51,7 @@ function checkWt(wt, w, alt) {
   if (alt && wt.some(x => x.cl !== '공통')) err(w, "wt_alt 전형은 모든 방식이 지원자 전원에게 적용되므로 cl 을 모두 '공통'으로 둡니다");
   wt.forEach((x, i) => {
     const at = `${w} wt[${i}]`;
-    const bad = Object.keys(x).filter(k => ![...WK, 'g', 'cl', 'rk', 'en', 'n'].includes(k));
+    const bad = Object.keys(x).filter(k => ![...WK, 'g', 'cl', 'rk', 'en', 'n', 'tn'].includes(k));
     if (bad.length) err(at, `알 수 없는 키 ${bad.join(',')}`);
     if (wt.length > 1 && !isStr(x.g)) err(at, '계열이 여럿이면 g(계열 이름)가 필요합니다');
     if (wt.length > 1 && !WCL.includes(x.cl)) err(at, `계열이 여럿이면 cl(계열 구분)이 ${WCL.join('/')} 중 하나여야 합니다${x.cl == null ? '' : ` (지금 '${x.cl}')`}`);
@@ -66,6 +66,7 @@ function checkWt(wt, w, alt) {
         else sum += g.v.reduce((a, b) => a + b, 0);
       });
     }
+    if (x.tn != null && (![1, 2].includes(x.tn) || x.t == null)) err(at, 'tn(탐구 반영 과목 수)은 t 가 있을 때 1(통합사회·통합과학 중 상위 1) 또는 2(둘 다)로만 적습니다');
     if (!(sum > 0)) err(at, '반영 비율이 없습니다');
     if (x.en != null && !WEN.includes(x.en)) err(at, `en='${x.en}' 는 ${WEN.join('/')} 중 하나여야 합니다`);
     if (x.en != null && x.e != null) err(at, '영어 비율(e)과 영어 처리(en)를 함께 쓸 수 없습니다');
