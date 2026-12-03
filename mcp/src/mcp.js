@@ -90,7 +90,9 @@ function wtShare(w) {
   const total = Object.keys(WK).reduce((n, k) => n + (w[k] || 0), 0) + (w.rk || []).reduce((n, g) => n + g.v.reduce((a, b) => a + b, 0), 0);
   const pct = Object.fromEntries(Object.entries(WK).filter(([k]) => w[k]).map(([k, n]) => [n, r1(w[k] / total * 100)]));
   const inq = r1(((w.s || 0) + (w.c || 0) + (w.t || 0)) / total * 100);
-  return { pct, inq, rk: (w.rk || []).map(g => `${g.p} ${g.v.map(v => r1(v / total * 100)).join('·')}%`) };
+  const hasT = w.t != null || (w.rk || []).some(g => g.p.includes('탐'));
+  const tam = !hasT ? undefined : w.tn === 1 ? '통합사회·통합과학 중 상위 1과목' : w.tn === 2 ? '통합사회·통합과학 2과목 같은 비율' : w.tw ? `2과목 차등(높은 과목 ${w.tw[0]}%·낮은 과목 ${w.tw[1]}%)` : '과목 수 원문 미기재';
+  return { pct, inq, tam, rk: (w.rk || []).map(g => `${g.p} ${g.v.map(v => r1(v / total * 100)).join('·')}%`) };
 }
 
 // 계열 거르기: 인문·자연·예체능·공통은 계열구분(cl)으로(공통 계열·계열 하나뿐인 전형 포함), 그 밖의 말은 계열 이름 글자로
@@ -312,13 +314,13 @@ export const TOOLS = [
           if (!r.wt) { nowt.push(`${u.u} ${r.name}`); continue }
           for (const w of r.wt) {
             if (a.track_group && !groupOK(r, w, a.track_group)) continue;
-            const { pct, inq, rk } = wtShare(w);
+            const { pct, inq, tam, rk } = wtShare(w);
             if (a.korean_min && !((pct.국어 || 0) >= a.korean_min)) continue;
             if (a.math_min && !((pct.수학 || 0) >= a.math_min)) continue;
             if (a.inquiry_min && !(inq >= a.inquiry_min)) continue;
             const en = w.en || (w.e ? '비율 반영' : (w.rk || []).some(g => /영/.test(g.p)) ? '우수순 택일' : '미기재');
             if (a.english && en !== a.english) continue;
-            out.push(clean({ 대학: u.u, 지역: u.rg, 캠퍼스: r.campus, 전형명: r.name, 군: r.gun, 계열: w.g, 계열구분: w.cl, 택1: r.wt_alt ? '두 방식 중 유리한 점수 반영(모든 지원자 공통)' : undefined, 모집인원: r.quota, 비율: pct, 탐구합: inq, 우수순택일: rk.length ? rk.join(', ') : undefined, 영어: en, 비고: w.n, 반영영역원문: r.areas, 원문: src(u, r) }));
+            out.push(clean({ 대학: u.u, 지역: u.rg, 캠퍼스: r.campus, 전형명: r.name, 군: r.gun, 계열: w.g, 계열구분: w.cl, 택1: r.wt_alt ? '두 방식 중 유리한 점수 반영(모든 지원자 공통)' : undefined, 모집인원: r.quota, 비율: pct, 탐구합: inq, 탐구방식: tam, 우수순택일: rk.length ? rk.join(', ') : undefined, 영어: en, 비고: w.n, 반영영역원문: r.areas, 원문: src(u, r) }));
           }
         }
       }
