@@ -88,6 +88,7 @@ header p{margin:0;color:var(--ink2);max-width:80ch}
 .views{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .views button{border:0;background:none;padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--ink2);font-weight:600}
 .views button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+.views .seg button[hidden]{display:none}
 
 /* 요약 수치 */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
@@ -929,7 +930,7 @@ details[open]>summary .chev{transform:rotate(90deg)}
     <button role="tab" id="v-quota" data-v="quota">모집인원</button>
     <button role="tab" id="v-change" data-v="change">2028 변경</button>
     <button role="tab" id="v-topic" data-v="topic">주제별 모음</button>
-    <button role="tab" id="v-judge" data-v="judge">충족 판정</button>
+    <button role="tab" id="v-judge" data-v="judge" hidden>충족 판정</button><!-- 충족 판정: 당분간 숨김(2026-12-15 Jay). 되살리려면 hidden과 아래 JUDGE_OFF를 지운다 -->
     <button role="tab" id="v-about" data-v="about">자료 기준</button>
     <button role="tab" id="v-rur" data-v="rur">농어촌</button>
   </div></nav></div>
@@ -1064,7 +1065,8 @@ const ALL=U.flatMap(u=>u.rows);
 const AUD=['전용','포함'];const CAP=['외','내','미기재'];const RQ=['6년','12년','6년·12년','미기재'];const CARRY=['별도','이월','없음','미기재'];
 U.forEach(u=>(u.rur||[]).forEach(r=>{r.u=u.u;r.g=u.g;r.rg=u.rg;r.rur=1}));
 const RALL=U.flatMap(u=>u.rur||[]);
-const VIEWS=['univ','track','quota','change','topic','judge','about','rur'];
+const JUDGE_OFF=true;// 충족 판정 탭 당분간 숨김: 주소 #judge나 저장된 보기도 대학별로 연다
+const VIEWS=['univ','track','quota','change','topic','judge','about','rur'].filter(v=>!(JUDGE_OFF&&v==='judge'));
 const isTV=()=>S.v==='track'||S.v==='rur',SRC=()=>S.v==='rur'?RALL:ALL;
 let TT={track:'교과',rur:'교과'};
 const MOB=matchMedia('(max-width: 640px)');
@@ -1078,7 +1080,7 @@ let PRT=false; // 인쇄 중: 카드 모드에서도 대학별 표를 그린다
 const cardMode=()=>MOB.matches||(MID.matches&&S.tv==='card');
 function tvSeg(id){return MID.matches?`<div class="seg tvseg" id="${id}" role="group" aria-label="보기 형식"><button type="button" data-tv="table" aria-pressed="${S.tv==='table'}">표</button><button type="button" data-tv="card" aria-pressed="${S.tv==='card'}">카드</button></div>`:''}
 function bindTv(id,f){const el=$(id);if(!el)return;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tv=b.dataset.tv;try{localStorage.setItem('tv28',S.tv)}catch(e){}f()})}
-try{const s=JSON.parse(localStorage.getItem('dash28')||'{}');['g','v','t','rg'].forEach(k=>{if(s[k])S[k]=s[k]});if(S.v==='gyo')S.v='univ';const ar=(v,ok)=>(Array.isArray(v)?v:[v]).filter(x=>ok.includes(x));S.g=ar(S.g,GR);S.rg=ar(S.rg,RGS.map(x=>x[0]).filter(Boolean))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('dash28')||'{}');['g','v','t','rg'].forEach(k=>{if(s[k])S[k]=s[k]});if(S.v==='gyo'||!VIEWS.includes(S.v))S.v='univ';const ar=(v,ok)=>(Array.isArray(v)?v:[v]).filter(x=>ok.includes(x));S.g=ar(S.g,GR);S.rg=ar(S.rg,RGS.map(x=>x[0]).filter(Boolean))}catch(e){}
 // 주소 해시: 보기와 조건을 #보기?t=전형&rg=지역,…&g=구분,…&q=검색어&f=항목:값,…&x=m,r&wg=계열(정시)&c=cat:분류 로 남겨 그대로 공유. 대학 상세는 #u/대학명. 해시가 있으면 저장된 조건보다 우선
 const dc=s=>{try{return decodeURIComponent(s)}catch(e){return s}},hE=s=>String(s).replace(/[%&=#,:+?]/g,c=>encodeURIComponent(c)),hL=s=>s?s.split(',').map(dc):[];
 const HS=(()=>{const h=location.hash.slice(1),i=h.indexOf('?'),v=i<0?h:h.slice(0,i);if(!VIEWS.includes(v))return null;const p={};if(i>=0)h.slice(i+1).split('&').forEach(kv=>{const j=kv.indexOf('=');if(j>0)p[kv.slice(0,j)]=kv.slice(j+1)});return {v,p}})();
