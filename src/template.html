@@ -523,7 +523,7 @@ td .chip,td .ssp{white-space:normal;max-width:100%;overflow-wrap:break-word;vert
 .seg,.bar select,.bar input{border-radius:var(--r);min-height:var(--ctl)}
 .seg button{min-height:var(--ctl);align-items:center}
 .bar .views{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0;gap:0;border:0;overflow:visible}
-.bar .views .seg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(1000px,100%)}
+.bar .views .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(1000px,100%)}/* 칸 수는 보이는 탭 수를 따름(숨긴 탭은 빈칸을 남기지 않음) */
 .bar .views .seg button{border-radius:0;justify-content:center;font-size:15px;font-weight:700;padding:0 14px;color:var(--ink2)}
 .bar .views .seg button[aria-selected="true"]{background:color-mix(in srgb,var(--ink) 11%,var(--surface));color:var(--ink);font-weight:800;box-shadow:inset 0 -3px 0 var(--accent)}
 .bar .views .seg button:not([aria-selected="true"]):hover{background:var(--sunk);color:var(--ink)}
@@ -633,7 +633,7 @@ thead th .info{vertical-align:middle}
 .fold-d[aria-expanded="true"]{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 @media (max-width:640px){.fold-d small{order:3;flex-basis:100%;padding-left:calc(.8em + 8px)}.fold-d .fhint{margin-left:auto}}
 @media (max-width:640px){.filt .seg{display:flex;width:100%}.filt .seg button{flex:1 1 auto;justify-content:center;padding:0 5px;gap:4px}}
-@media (max-width:640px){.bar{top:0}.bar .views .seg{width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}.bar .views .seg button{font-size:12.5px;padding:8px 2px;line-height:1.25;word-break:keep-all}}
+@media (max-width:640px){.bar{top:0}.bar .views .seg{width:100%;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}.bar .views .seg:has(>button[hidden]) #v-rur{grid-column:span 2}.bar .views .seg button{font-size:12.5px;padding:8px 2px;line-height:1.25;word-break:keep-all}}
 /* 모바일 고정 영역: 아래로 스크롤하면 가운데 지역·구분·검색 줄만 숨기고 보기 탭(전형별 비교는 전형 탭도)은 계속 보임. 위로 올리면 다시 펼침 */
 @media (max-width:640px){.bar{transition:clip-path .18s ease;clip-path:inset(-12px -24px 0 -24px)}.bar.cm{transform:none;clip-path:inset(-12px -24px var(--cmh,0px) -24px)}
   .bar .filt,.bar .trw{transition:transform .18s ease,opacity .18s ease}.bar.cm .filt{visibility:hidden;opacity:0}.bar.cm .trw{transform:translateY(calc(-1 * var(--cmh,0px)))}
