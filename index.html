@@ -333,8 +333,9 @@ tr.det td{padding:0 10px 14px;background:var(--surface)}
 .pcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:1000px){.pcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.pcols{grid-template-columns:1fr}}
-.pcol{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.pcol h3{font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.pcol{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 12px 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+/* 전형 구분은 머리줄의 옅은 전형색 바탕으로 표시(위쪽 굵은 색 띠 대신, 2026-12-20 Jay B안) */
+.pcol h3{font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin:0 -12px;padding:10px 12px;border-radius:9px 9px 0 0;background:color-mix(in srgb,var(--tc) 15%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--tc) 30%,var(--line))}
 .pcol h3 small{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:500}
 .jc{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
 .jc-h{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
